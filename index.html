@@ -102,7 +102,7 @@ body.libro details.mas{display:none}
 .ex>p:first-child{margin-bottom:6px}
 .exn{font-weight:600;color:var(--acc-ink)}
 .exsrc{font-size:.8rem;color:var(--muted);margin-left:8px}
-.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:12px 0}
+.ops{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
 .ops button{display:flex;gap:8px;align-items:baseline;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 12px;font-size:.95rem}
 .ops button b{color:var(--muted);font-weight:500}
 .ops button:hover{border-color:var(--acc)}
@@ -181,7 +181,7 @@ body.anima .hero .chips .chip{animation:cae .5s cubic-bezier(.3,1.4,.6,1) both}
   main{padding:20px 16px 110px}
   h1{font-size:1.9rem}
   .num-grid{grid-template-columns:repeat(5,1fr)}
-  .ops{grid-template-columns:1fr 1fr}
+  .ops{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -567,7 +567,7 @@ body.resueltos #resueltos-vista { display: block; }
 <div class="layout">
   <nav class="idx" aria-label="Índice del tema"><a class="curso" href="#" hidden>← Lista de temas</a><p class="tema-tit"></p><h2>Índice</h2><ol></ol>
     <div class="ba-zona"><div class="ba-cab"><h2>Mis banderitas</h2><button type="button" id="ba-aqui">+ Poner aquí</button></div>
-      <ul id="ba-lista"></ul><p id="ba-vacio">Selecciona un texto y toca «Banderita», o usa «Poner aquí». Puedes escribirle una nota.</p></div>
+      <ul id="ba-lista"></ul><p id="ba-vacio">Toca «Poner aquí» para marcar la parte que estás leyendo. Puedes escribirle una nota.</p></div>
     <button type="button" id="reiniciar-tema" class="reiniciar">↺ Empezar el tema de nuevo</button></nav>
   <div class="scrim"></div>
   <main><div class="col"></div></main>
@@ -581,7 +581,7 @@ body.resueltos #resueltos-vista { display: block; }
   <div class="ia-vista" data-p="preguntar">
     <p class="ia-ctx" id="ia-ctx"></p>
     <div id="ia-sel" hidden><span id="ia-sel-t"></span><button type="button" id="ia-sel-quitar" aria-label="Quitar lo seleccionado">×</button></div>
-    <div id="ia-msgs"><div class="ia-m ia"><div class="ia-t">Hola. Pregúntame lo que no entiendas de esta parte. También puedes seleccionar una palabra del tema y tocar «Preguntar a la IA».</div></div></div>
+    <div id="ia-msgs"><div class="ia-m ia"><div class="ia-t">Hola. Pregúntame lo que no entiendas de esta parte.</div></div></div>
     <div class="ia-rapidas"><button type="button" data-q="Explícame esta parte con otras palabras">Explícame esta parte</button><button type="button" data-q="Dame otro ejemplo parecido">Otro ejemplo</button><button type="button" data-q="¿Qué debo saber antes de esta parte?">¿Qué debo saber antes?</button></div>
     <form id="ia-form"><input id="ia-txt" placeholder="Escribe tu pregunta" autocomplete="off"><button class="btn" type="submit">Enviar</button></form>
   </div>
@@ -1472,21 +1472,17 @@ function confirmar(titulo, texto, si = 'Sí', no = 'Cancelar') {
 }
 
 /* =====================================================================
-   SUBRAYAR Y PREGUNTAR SOBRE UNA PALABRA
+   BURBUJA DE ACCIONES (#sel-pop)
    ---------------------------------------------------------------------
-   El alumno selecciona una palabra o frase del tema. Aparece una
-   burbuja: «Preguntar a la IA» o «Subrayar». Los subrayados se guardan
-   (clave subr:<slug>) y se vuelven a pintar al abrir el tema.
+   Al seleccionar texto ya NO aparece ninguna burbuja (se quitó a pedido:
+   estorbaba en el celular). La burbuja solo sale al tocar una banderita
+   (editar la nota o quitarla) o un subrayado que ya estaba guardado
+   (clave subr:<slug>), para poder quitarlo.
    ===================================================================== */
 const Seleccion = {
   pop: null, rango: null, mark: null,
   iniciar() {
     this.pop = $('#sel-pop');
-    // solo si el dedo/ratón se soltó DENTRO del texto del tema (no al tocar el menú, la cabecera o el panel)
-    const revisar = e => { const col = $('main .col'); if (e && e.target && e.target.nodeType === 1 && !(col && col.contains(e.target))) return; setTimeout(() => this.revisar(), 10); };
-    document.addEventListener('mouseup', revisar);
-    document.addEventListener('touchend', revisar);
-    document.addEventListener('keyup', e => { if (e.key && e.key.startsWith('Shift')) revisar(); });
     document.addEventListener('scroll', () => this.ocultar(), { passive: true });
     document.addEventListener('mousedown', e => { if (!e.target.closest('#sel-pop')) this.ocultar(); });
     document.addEventListener('click', e => {
@@ -1494,7 +1490,7 @@ const Seleccion = {
       if (mk && $('main .col').contains(mk)) { e.preventDefault(); this.mostrarParaMarca(mk); }
     });
   },
-  revisar() {
+  revisar() {                                       // ya no se llama al seleccionar texto (ver arriba)
     const s = getSelection();
     if (!T || !s || s.isCollapsed || !s.rangeCount) return;
     const r = s.getRangeAt(0); const col = $('main .col');
